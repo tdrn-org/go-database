@@ -67,6 +67,7 @@ func TestPostgresConfigFile(t *testing.T) {
 
 	options := *configDriverOptions
 	options.Drivers = []database.Type{postgres.Type}
+	options.SkipUpdateSchema = true
 	cfg := loadConfig(t)
 	cfg.DatabaseType = config.DatabaseType(options.Drivers[0])
 	cfg.PostgresConfig.Address = fmt.Sprintf("%s:%s", host, port)
