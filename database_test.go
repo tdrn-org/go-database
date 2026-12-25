@@ -17,6 +17,7 @@
 package database_test
 
 import (
+	"context"
 	"database/sql"
 	_ "embed"
 	"os"
@@ -40,12 +41,16 @@ func TestMemoryConfig(t *testing.T) {
 	name := config.Name()
 	require.Equal(t, "memory", name)
 	dsn := config.RedactedDSN()
-	require.Equal(t, "file:memory-1.db?mode=memory&1=a&2=b", dsn)
+	require.Regexp(t, "^file:[^?]+\\?mode=memory&1=a&2=b$", dsn)
 }
 
 func TestMemory(t *testing.T) {
-	config := memory.NewConfig(sqlite.WithSchemaScripts(schema1Script))
+	config := newMemoryConfig(t)
 	testDatabase(t, config)
+}
+
+func newMemoryConfig(_ *testing.T) database.Config {
+	return memory.NewConfig(sqlite.WithSchemaScripts(schema1Script))
 }
 
 const sqliteTestDBFile string = "test.db"
@@ -61,9 +66,13 @@ func TestSQLiteConfig(t *testing.T) {
 }
 
 func TestSQLite(t *testing.T) {
-	tempDir := t.TempDir()
-	config := sqlite.NewConfig(filepath.Join(tempDir, sqliteTestDBFile), sqlite.ModeRWC, sqlite.WithSchemaScripts(schema1Script))
+	config := newSQLiteConfig(t)
 	testDatabase(t, config)
+}
+
+func newSQLiteConfig(t *testing.T) database.Config {
+	tempDir := t.TempDir()
+	return sqlite.NewConfig(filepath.Join(tempDir, sqliteTestDBFile), sqlite.ModeRWC, sqlite.WithSchemaScripts(schema1Script))
 }
 
 func TestPostgresConfig(t *testing.T) {
@@ -78,6 +87,11 @@ func TestPostgresConfig(t *testing.T) {
 }
 
 func TestPostgres(t *testing.T) {
+	config := newPostgresConfig(t)
+	testDatabase(t, config)
+}
+
+func newPostgresConfig(t *testing.T) database.Config {
 	host := os.Getenv("POSTGRES_HOST")
 	port := os.Getenv("POSTGRES_PORT")
 	if host == "" || port == "" {
@@ -86,7 +100,7 @@ func TestPostgres(t *testing.T) {
 	address := host + ":" + port
 	config, err := postgres.NewConfig("postgres", "postgres", "postgres", postgres.WithAddress(address), postgres.WithSchemaScripts(schema1Script))
 	require.NoError(t, err)
-	testDatabase(t, config)
+	return config
 }
 
 type testFields struct {
@@ -191,6 +205,19 @@ func testDatabase(t *testing.T, c database.Config) {
 		require.True(t, exists)
 		require.NoError(t, tx.RollbackUncommitedTx(txCtx))
 
+	}
+
+	// Atomic
+	{
+		err := database.Atomic(t.Context(), db, func(ctx context.Context, tx *database.Tx) error {
+			rows, err := tx.QueryTx(ctx, selectValueSQL, rollbackId)
+			if err != nil {
+				return err
+			}
+			require.False(t, rows.Next())
+			return nil
+		})
+		require.NoError(t, err)
 	}
 
 	// Close

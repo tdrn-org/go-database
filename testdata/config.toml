@@ -1,0 +1,13 @@
+type = ""
+
+[memory]
+
+[sqlite]
+file = ""
+mode = "rwc"
+
+[postgres]
+address = ""
+db = ""
+user = "postgres"
+password = "postgres"
