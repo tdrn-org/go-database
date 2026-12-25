@@ -42,7 +42,7 @@ func TestMemoryConfigFile(t *testing.T) {
 	options.Drivers = []database.Type{memory.Type}
 	cfg := loadConfig(t)
 	cfg.DatabaseType = config.DatabaseType(options.Drivers[0])
-	driver, err := options.NewDriver(t.Context(), cfg)
+	driver, _, err := options.NewDriver(t.Context(), cfg)
 	require.NoError(t, err)
 	require.NoError(t, driver.Close())
 }
@@ -53,7 +53,7 @@ func TestSQLiteConfigFile(t *testing.T) {
 	cfg := loadConfig(t)
 	cfg.DatabaseType = config.DatabaseType(options.Drivers[0])
 	cfg.SQLiteConfig.File = filepath.Join(t.TempDir(), "test.db")
-	driver, err := options.NewDriver(t.Context(), cfg)
+	driver, _, err := options.NewDriver(t.Context(), cfg)
 	require.NoError(t, err)
 	require.NoError(t, driver.Close())
 }
@@ -71,7 +71,7 @@ func TestPostgresConfigFile(t *testing.T) {
 	cfg := loadConfig(t)
 	cfg.DatabaseType = config.DatabaseType(options.Drivers[0])
 	cfg.PostgresConfig.Address = fmt.Sprintf("%s:%s", host, port)
-	driver, err := options.NewDriver(t.Context(), cfg)
+	driver, _, err := options.NewDriver(t.Context(), cfg)
 	require.NoError(t, err)
 	require.NoError(t, driver.Close())
 }

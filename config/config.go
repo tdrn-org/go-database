@@ -80,7 +80,7 @@ type DriverOptions struct {
 
 // NewDriver create a database driver based on the [DriverOptions]
 // as well as the given [DriverConfig].
-func (options *DriverOptions) NewDriver(ctx context.Context, cfg *DriverConfig) (*database.Driver, error) {
+func (options *DriverOptions) NewDriver(ctx context.Context, cfg *DriverConfig) (*database.Driver, database.Config, error) {
 	var databaseConfig database.Config
 	var err error
 	switch cfg.DatabaseType {
@@ -94,19 +94,19 @@ func (options *DriverOptions) NewDriver(ctx context.Context, cfg *DriverConfig) 
 		databaseConfig, err = nil, fmt.Errorf("unsupported database type: %q", cfg.DatabaseType)
 	}
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	driver, err := database.Open(databaseConfig)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	if !options.SkipUpdateSchema {
 		_, _, err = driver.UpdateSchema(ctx)
 		if err != nil {
-			return nil, errors.Join(err, driver.Close())
+			return nil, nil, errors.Join(err, driver.Close())
 		}
 	}
-	return driver, nil
+	return driver, databaseConfig, nil
 }
 
 func (options *DriverOptions) checkDriver(t database.Type) error {
