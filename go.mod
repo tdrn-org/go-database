@@ -6,7 +6,7 @@ toolchain go1.27.1
 
 require (
 	github.com/google/uuid v1.6.0
-	github.com/jackc/pgx/v5 v5.14.0
+	github.com/jackc/pgx/v5 v5.14.1
 	github.com/stretchr/testify v1.12.1
 	github.com/tdrn-org/go-config-toml v0.1.2
 	github.com/tdrn-org/go-trace v0.0.2
