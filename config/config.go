@@ -1,5 +1,6 @@
 /*
- * Copyright 2025-2026 Holger de Carne
+ * Copyright (c) 2025-2027 Holger de Carne
+ * SPDX-License-Identifier: MIT
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
